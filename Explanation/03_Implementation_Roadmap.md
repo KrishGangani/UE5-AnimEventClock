@@ -13,6 +13,8 @@
 
 **Progress (2026-11-21):** Phase 4 ✅ (F1–F4). **S1 ✅**, **S2 ✅** (code review and simplify done; results in [09](09_Testing_And_Benchmarks.md)). **S3 ✅** (M1 captured, the gate applied, one harness mistake found and fixed, results in [09](09_Testing_And_Benchmarks.md) S3). **S4 ✅** (the network harness, its smoke run and the M2 batch; the gate applied, H4–H7 answered, 09 S4-a to S4-e). **S5 ✅** (the pure timeline, 12 of 12 tests, the director's keys built from it with unchanged hashes, 09 S5). **S6 ✅** (the event clock on the authority, 13 of 13 tests, one batch beside NQ, 09 S6). **S7, S8: dropped** (owner decision, 2026-11-21: finish with the core; replication, clock sync and the validator are not built).
 
+**Verification pass (2026-12-21):** owner's scope: confirm that the project builds clean and that its logic and tests are right; no new feature, system or benchmark campaign. One test was added for S6's handler cases, which had none ([09](09_Testing_And_Benchmarks.md), "Verification pass"). S7, S8 and Phases 7–8 below stay **not done**; the list of what is open is in the same section of 09.
+
 ## Owner decisions after the Phase 1–4 audit (2026-11-21)
 
 1. **UE-308913 on 5.6.1 is not reproduced now.** The server path is measured on 5.8.4 first (S4). Reproducing on 5.6.1 is an **optional Phase 8 item**, worth doing only if 5.8.4 shows no server-side problem and the evidence is needed to explain the history ([11](11_Optimization_Decisions.md)). **S4 result:** 5.8.4 shows several server-side problems (late window ends, early remote-player events, URO, visibility) and no repeats, so the 5.6.1 run is not needed.

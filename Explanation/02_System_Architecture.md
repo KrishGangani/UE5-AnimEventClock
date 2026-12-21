@@ -97,7 +97,7 @@ D:\UNREAL PORTFOLIO\P06_AnimEventClock\Tools\                     ← Python + b
 | `aec.Enabled` | `1` (default): the clock dispatches. `0`: it doesn't (the montage still plays): the "clock off" configuration for overhead runs |
 | `aec.Debug` | `0` off; `1` log every fired event; `2` also draw the open windows above the actor |
 
-**Telemetry:** CSV category `AnimEventClock` with `EventsFired`, `LateEvents`, `ExpiredEvents`, `ActiveActions`, `DispatchUs` (sum of the dispatch cycle scopes this frame), `VisualCorrections`. A stats group `STATGROUP_AnimEventClock` with cycle stats for `Advance` and `Dispatch`.
+**Telemetry:** CSV category `AnimEventClock` with `EventsFired`, `LateEvents`, `ExpiredEvents`, `ActiveActions`, `DispatchUs` (sum of the dispatch cycle scopes this frame), `VisualCorrections`. A stats group `STATGROUP_AnimEventClock` with cycle stats for `Advance` and `Dispatch`. **As built (S6):** the CSV category has `EventsFired`, `ActiveActions`, `VisualCorrections` and `DispatchUs` only. `LateEvents` and `ExpiredEvents` belong to the client side (S7, not built), and the stats group was not added.
 
 ### 4.2 Plugin `AnimEventClockCoreEditor`
 
@@ -256,7 +256,7 @@ EnterSection(head, section):                       // also what JumpToSection do
 | A handler destroys the owner, starts or stops an action, or jumps during dispatch | Crossings are copied to a local array first. After each broadcast: stop if `!IsValid(this)`, the owner is being destroyed, the action is over, or the path changed (a path serial, moved on by every new action and jump). A jump or a new action from a handler takes effect at the handled event's due time, from where the playhead was at that crossing; the rest of the frame is then advanced on the new path (S6) |
 | The montage asset is garbage-collected mid-action | `FAECReplicatedAction::Montage` is a `UPROPERTY` `TObjectPtr`, so the action keeps it alive. The timeline holds only names and floats |
 | `EndPlay` with an action running | No events are fired from `EndPlay`; open windows count as closed (`IsWindowOpen` false). Handlers that need a "window closed" signal on destruction use their own `EndPlay` |
-| `PlayAction` on a client | v1: logs a warning and returns `INDEX_NONE` (server-initiated actions only, §1) |
+| `PlayAction` on a client | v1: logs a warning and returns `INDEX_NONE` (server-initiated actions only, §1). **As built (S6): no such check exists.** The component does not replicate (S7 was not built), so a call on a client starts a local action that the server and the other clients know nothing about. Call it on the authority only |
 | Clock estimate moves backwards on a client (resync) | The playhead never moves back: `Now = max(Now, LastNow)`. No duplicates by construction |
 | Replicated jumps arrive out of order or late | Jumps carry their server time and are applied in time order; one already in the past is applied at once (its time is used for due-time maths) |
 | A montage with no markers | Empty timeline: the component still drives the montage; no events |

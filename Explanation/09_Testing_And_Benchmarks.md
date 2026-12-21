@@ -269,3 +269,38 @@ Queue job `20261121_105610_a0ed8e` (build editor && game && `run_tests.bat AnimE
 | SC6 | The animation still follows | **Not measured** (the bench drove the montage through NQ; the follower was not exercised) | — |
 | SC7 | Validator: 6 of 6 seeded defects, 0 false positives | **Not measured** (S8 not built; drafts parked outside the repository) | — |
 
+## Verification pass (2026-12-21)
+
+**Scope (owner's order for this pass):** confirm that the project works: it builds clean, its logic is right, and its tests are right and pass. Fix real bugs and wrong tests. **No new feature, no new system, no refactor, no benchmark campaign.** So this section adds no measurement: every number in this file is still from the 2026-11-21 batches.
+
+Queue job `20261221_130247_98824c` (editor build, then game build, then `run_tests.bat AnimEventClock`): **exit 0 in 88.9 s.**
+
+| # | Check | Result |
+|---|---|---|
+| V-1 | Editor target builds (`AnimEventClockEditor Win64 Development`) | ✅ `Result: Succeeded`, 38.4 s, 33 actions; **0 errors, 0 warnings** (no line of the build output contains "warning" or "error") |
+| V-2 | Game target builds (`AnimEventClock Win64 Development`) | ✅ `Result: Succeeded`, 34.8 s, 35 actions, `AnimEventClock.exe` linked; **0 errors, 0 warnings** |
+| V-3 | Automation tests | ✅ **14 of 14 `Success`**, exit code 0, log `AnimEventClock\Saved\Logs\Tests.log` with 0 `Error:` and 0 `Warning:` lines. The 13 of S6 and the new `AnimEventClock.Clock.HandlersStopReplaceAndJumpDuringDispatch` |
+| V-4 | Documentation audit | ✅ `check_links.py`: 0 problems; no banned word, personal path or e-mail address in the tracked files |
+
+**Not run in this pass:** packaging, the packaged smoke run and every benchmark. No runtime code changed (only a test file), so the packaged build in `Build\` from 2026-11-21 was not rebuilt and no result was re-measured.
+
+**What changed.**
+- **One test added** (`05` G5): S6 left three of the four things a handler may do during dispatch untested (stop the action, start another, jump). The test listener could already do them; nothing called it. The new test covers all three (the jump both forward out of an open window and back into a new pass), with the due times each must produce. It passed on its first run, so it found no bug: the rule "a handler's call takes effect at the handled event's due time" holds in the code as written.
+- **A manual read of the plugin's runtime code** (`AECEventClockComponent`, `AECMontageTimeline`, the telemetry and the module) for lifetime, re-entrancy and stale-reference mistakes found nothing that needs a code change. Two things it did find are in the docs instead: the float accumulation behind SC1's "exactly one frame" maximum ([11](11_Optimization_Decisions.md), a candidate, not changed), and that `PlayAction` has no client check although `02` §8 said it would (now stated in `02`).
+- **Documents corrected where they disagreed with the code or with each other:** the README's phase table had a stray second row left from Phase 4; `11` still said "No system code exists yet"; `08` listed planned content (Unreal Insights scopes, network debugging) as if it would come, and said "under one frame" where the measured maximum is exactly one frame; `02` listed CSV stats and a stats group that S6 did not build.
+
+**Still open, deliberately not done in this pass** (none is needed for the built system to work; each needs new code or a new campaign):
+
+| Item | State | What it would take |
+|---|---|---|
+| S7: replicated action, the client side, clock sync (`02` §4.1, §6.2) | Not built | New replicated struct and `OnRep`, a clock-sync component, the AEC path in the client recorder, then network runs |
+| S8: the montage validator and its six seeded defects (`02` §4.2) | Not built | An `UEditorValidatorBase` subclass in the plugin's editor module (which is still empty) and defect montages |
+| SC1 beyond two conditions | Not measured | The M1 matrix with `--clock`: `uro`, `uro2`, `la4`, `rme`, `aba2`, `aba4`, `vis`, 30 and 144 fps, the "pre" start order, and the server roles |
+| SC1's maximum on the bound (exactly 1.00 frame) | Open, cause only inferred | The `double` playhead described in `11`, then a batch to prove it |
+| SC2 on clients, SC3, SC4 | Not measured | S7 first |
+| SC5 (cost per event and per action), M4 | Not measured | An overhead batch: clock off vs on at N = 64 and 256, with the CSV profiler capturing |
+| SC6 (the animation follows) | Not measured | A run in which the clock drives the montage (`bDriveMontage` true; the bench always sets it false) and a per-frame drift sample |
+| SC7 | Not measured | S8 first |
+| Phase 7 edge cases | Partly covered by unit tests (zero events, a key at 0 and at the end, loops, jumps, stops, a destroyed actor during dispatch). **Not tested:** play rate 0.01 and 3 on the component, pause, global time dilation, an actor destroyed between a window's begin and end, packet loss, relevancy join, a 30-minute soak | Component tests and one long run |
+| Budget allocator off-screen cap and real budget; root motion from everything with an Anim Blueprint and a moving character (`11`) | Not run | A game-side significance policy; an Anim Blueprint asset |
+| Phase 9 written self-review; Phase 10 video | Not done | — |

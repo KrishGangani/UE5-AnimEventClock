@@ -4,14 +4,11 @@
 
 **Domain:** Animation–gameplay sync · multiplayer roles · **Difficulty:** ★★★★☆ · **Engine:** UE 5.8.4
 
-> **Status: core system built and measured on the authority; network half not built.** The event clock (`UAECEventClockComponent`) fires the events authored in a montage from the gameplay clock, and is measured against Queued notifies and timers in the same runs. Its replicated client side, clock sync and the editor validator (planned steps S7, S8) were **not built** (owner decision, 2026-11-21): the network numbers below are **baselines of the engine's paths only**. Every number comes from a named batch in [Benchmarks/](Benchmarks/README.md).
+> **Status: core system built and measured on the authority; network half not built.** The event clock (`UAECEventClockComponent`) fires the events authored in a montage from the gameplay clock, and is measured against Queued notifies and timers in the same runs. Its replicated client side, clock sync and the editor validator (planned steps S7, S8) were **not built** (owner decision, 2026-11-21): the network numbers below are **baselines of the engine's paths only**. Every number comes from a named batch in [Benchmarks/](Benchmarks/README.md). **Verified 2026-12-21:** the editor and game targets build with 0 errors and 0 warnings and all 14 automation tests pass ([09, Verification pass](Explanation/09_Testing_And_Benchmarks.md)); that pass added one test and no measurement, and the list of what is still open is there.
 
 | Phase | 1 Problem | 2 Research | 3 Architecture | 4 Foundation | 5 Implementation | 6 Explanation | 7 Testing | 8 Profiling | 9 Review | 10 Portfolio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| State | ✓ | ✓ | ✓ final | ✓ | S1–S6 ✓ (S7, S8 dropped) | ✓ for S1–S6 | 13 tests | short batch only | — | this page |
-
----|---|---|---|---|---|---|---|---|---|---|
-| State | ✓ | ✓ | ✓ final | ✓ | next (S1 of 8) | ongoing | — | — | — | — |
+| State | ✓ | ✓ | ✓ final | ✓ | S1–S6 ✓ (S7, S8 dropped) | ✓ for S1–S6 | 14 tests | short batch only | — | this page |
 
 ---
 
