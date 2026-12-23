@@ -32,3 +32,10 @@ _wip/
 
 # The portfolio export (images, video, description) for Google Drive; built from the committed results.
 Portfolio/
+
+# Showcase (media only): downloaded art, everything built from it, and its package. Tools/fetch_assets.py and
+# Tools/showcase/ make them again; CREDITS.md lists the sources.
+AnimEventClock/ArtSource/
+AnimEventClock/Content/Showcase/
+AnimEventClock/Content/Characters/
+Build_Showcase/

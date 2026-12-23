@@ -51,6 +51,6 @@
 | 7 Testing | Edge cases: zero events; an event at time 0 and at the end; play rate 0.01 and 3; pause; global time dilation; relevancy join mid-action; actor destroyed mid-window; packet loss; a 30-minute soak |
 | 8 Profiling | **M3** (M1 + M2 with AEC) and **M4** (overhead: clock off vs on × N = 64 / 256, one Blueprint handler). Optimisations only with data, in `11_Optimization_Decisions.md` |
 | 9 Code review | `code-review` and `simplify`, plus a written self-review: weaknesses, not praise |
-| 10 Portfolio | Charts (`dataviz`), architecture page, a side-by-side demo video (notify vs clock on the same NPC under URO and on a client at 200 ms), README results, interview Q&A |
+| 10 Portfolio | Charts (`dataviz`), architecture page, a side-by-side demo video (notify vs clock on the same NPC under URO and on a client at 200 ms), README results, interview Q&A. **Done 2026-12-23** except the client at 200 ms, which needs S7: Showcase scene, 4K stills and film, one real-time recording at update rate 4 (`05` Parts H and I, `09` Stage B) |
 
 **Rough cost of the matrices:** M1 ≈ 56 fixed-step runs × ~75 s; M2 ≈ 72 real-time runs × ~90 s; M3 the same again; M4 ≈ 10 runs. About 6 hours of unattended queue time in total, spread over S3, S4 and Phase 8.

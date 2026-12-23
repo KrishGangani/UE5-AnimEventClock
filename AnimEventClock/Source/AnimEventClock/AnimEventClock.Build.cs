@@ -17,5 +17,8 @@ public class AnimEventClock : ModuleRules
 		// AnimationBudgetAllocator: only .cpp files use USkeletalMeshComponentBudgeted (budget conditions).
 		// GameplayTasks and GameplayTags: the .cpp files call into them through GAS (the montage task's activation, the event data).
 		PrivateDependencyModuleNames.AddRange(new string[] { "AnimationBudgetAllocator", "GameplayTasks", "GameplayTags" });
+
+		// AnimGraphRuntime is public: AECShowcaseAnimInstance.h (a public header) holds its slot node. Showcase (media) only.
+		PublicDependencyModuleNames.Add("AnimGraphRuntime");
 	}
 }

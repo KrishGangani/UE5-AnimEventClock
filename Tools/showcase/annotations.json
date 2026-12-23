@@ -1,0 +1,109 @@
+{
+ "project": "AnimEventClock",
+ "accent": "#3CDCAC",
+ "out_dir": "../../Portfolio/Screenshots/Annotated",
+ "shots": [
+  {
+   "input": "../../Portfolio/Screenshots/Raw/02_row_profile.png",
+   "name": "01_overview_annotated",
+   "kicker": "Unreal Engine 5.8  ·  C++  ·  Animation and gameplay",
+   "title": "Every hit lands on the beat.",
+   "body": "Six fighters, one beat. The impacts follow a clock driven by gameplay time, not the animation update. Bench, animation updated every 4th frame: 64 characters, two identical runs.",
+   "metrics": [
+    {
+     "value": "−2.88 … +3.88",
+     "label": "notifies: hit error, frames"
+    },
+    {
+     "value": "+0.03 … +1.00",
+     "label": "event clock: hit error, frames"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/10_notify_row.png",
+   "name": "02_problem_annotated",
+   "kicker": "The problem  ·  impacts follow the anim notifies",
+   "title": "The hits scatter.",
+   "body": "An anim notify fires only in a frame in which its mesh's animation updates. When update-rate optimisation skips frames, the same authored hit fires early on one fighter and late on another.",
+   "metrics": [
+    {
+     "value": "3.88 frames",
+     "label": "hits, p99 error"
+    },
+    {
+     "value": "6.88 frames",
+     "label": "window ends, p99 error"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/03_dial_close.png",
+   "name": "03_dial_annotated",
+   "kicker": "How to read the dial  ·  one segment is one frame",
+   "title": "White: due. Teal: clock. Orange: notify.",
+   "body": "The dial shows one 2.5-second cycle of this fighter, at 60 frames per second. It draws the scene's own events; the measured results come from the bench.",
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/12_punch_close.png",
+   "name": "04_exactly_once_annotated",
+   "kicker": "Correctness  ·  every expected event is counted",
+   "title": "Once. Never twice, never lost.",
+   "body": "1,192 expected events per run on the bench, two runs in each of two conditions, on the authority. The replicated client side is not built.",
+   "metrics": [
+    {
+     "value": "0",
+     "label": "missed events, event clock"
+    },
+    {
+     "value": "0",
+     "label": "duplicate events, event clock"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/06_footprints.png",
+   "name": "05_footsteps_annotated",
+   "kicker": "Footsteps are events too",
+   "title": "Where the foot was when it fired.",
+   "body": "Teal ring: the event clock. Orange ring: the anim notify. Both fire from the same marker in the same walk montage.",
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/07_high_oblique.png",
+   "name": "06_honest_annotated",
+   "kicker": "Honest limits  ·  stated plainly",
+   "title": "Authority side only.",
+   "body": "Replication and clock sync are designed, not built. The clock was run at 60 fps in two conditions. A plain timer is as accurate (p99 0.88 frame); the gain is that the events stay authored in the montage.",
+   "position": "bottom-left",
+   "shade": [
+    0.55,
+    240
+   ]
+  }
+ ]
+}

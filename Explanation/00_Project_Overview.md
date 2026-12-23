@@ -47,6 +47,8 @@
 - missed/duplicate counts per 1,000 events;
 - the overhead per event, from packaged Development runs.
 
+**What was made (Stage B, 2026-12-23).** The list above was the plan. What exists: 4K stills, a 4K cinematic, one real-time recording of the packaged Showcase under update rate 4 (impacts from the notifies, then from the clock), and charts of the two measured conditions ([Media/README.md](../Media/README.md)). Instead of bars above the heads, a dial at each fighter's feet shows due, clock and notify on one ring (`05` Part H). The recording on a client at 200 ms needs the client side, and the overhead needs a batch that was not run (`09`).
+
 ## G. Portfolio presentation (produced in Phase 10)
 
 1. Problem statement, one paragraph (from `01` §1).

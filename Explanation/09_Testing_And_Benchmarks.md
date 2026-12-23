@@ -303,4 +303,79 @@ Queue job `20261221_130247_98824c` (editor build, then game build, then `run_tes
 | SC7 | Not measured | S8 first |
 | Phase 7 edge cases | Partly covered by unit tests (zero events, a key at 0 and at the end, loops, jumps, stops, a destroyed actor during dispatch). **Not tested:** play rate 0.01 and 3 on the component, pause, global time dilation, an actor destroyed between a window's begin and end, packet loss, relevancy join, a 30-minute soak | Component tests and one long run |
 | Budget allocator off-screen cap and real budget; root motion from everything with an Anim Blueprint and a moving character (`11`) | Not run | A game-side significance policy; an Anim Blueprint asset |
-| Phase 9 written self-review; Phase 10 video | Not done | — |
+| Phase 9 written self-review; Phase 10 video | Self-review not done. Video made on 2026-12-23 ([Stage B](#stage-b--showcase-media-2026-12-23-media-only-no-result-changed)) | — |
+
+## Stage B · Showcase media (2026-12-23; media only, no result changed)
+
+The Showcase scene, its renders and its real-time recording ([05](05_Line_By_Line_Code_Explanation.md) Parts H and I, [08](08_Debugging_And_Profiling.md) §2), all made on 2026-12-23. **Nothing in this section is a result of the project:** no bench map, bench config, bench run or bench package was changed, and every number in the media is copied from batch `2026-11-21_105804_final` above. This section lists the Unreal jobs that made the media, what was checked, and what did not go as planned.
+
+**Code changed for the media.** `AECShowcaseAnimInstance`, `AECShowcaseMannequin` and `AECShowcaseDirector` (new, game module, `05` Part H) and the `AnimGraphRuntime` dependency they need; `Tools\package.bat` (the bench package now names the one map it cooks); `.gitignore` (the art, the generated Showcase content and `Build_Showcase\`); the scripts in `Tools\showcase\` with the shared `fetch_assets.py`, `annotate.py`, `fiverr_kit.py` and the fonts. The plugin `AnimEventClock` itself, `AnimEventClock.uproject` and `AnimEventClock\Config\` are unchanged.
+
+### The Unreal jobs (machine-wide queue, `tools\ue_queue.py`)
+
+| Job | Label | Result |
+|---|---|---|
+| `20261223_153302_7d4991` … `161113_2156b5` (33 jobs) | Editor builds, art import, montages, scene and sequence builds, previews of the stills while the scene was made | 32 ok, 5–132 s each; 1 **failed**: the first editor build (`154115_59e04c`), on compile errors in the new classes, fixed and built again |
+| `20261223_161128_2ea664`, `161744_7260fb`, `162731_cf5714` | 1920×1080 previews of all eight shots; three shots were recomposed after the look and previewed again | ok, 206.1 s, 395.7 s, 151.4 s |
+| `20261223_161724_fc9672`, `162713_966676`, `162420_79ea3e` | Sequence rebuilds, preview of the 12 stills | ok, 19.0 s, 17.9 s, 146.4 s |
+| `20261223_163056_f3c9f6` | First 4K run of the stills | **Stopped by hand:** the virtual shadow map page pool overflowed at 4K (`07`, media mistakes) |
+| `20261223_163242_08332f` | **The 12 stills, final** | ok, 654.0 s (below) |
+| `20261223_164336_0cda80` | **S01 of the film, final** (first, to measure the cost of a 4K frame) | ok, 325.2 s |
+| `20261223_164707_94b874` | **S02–S08 of the film, final** | ok, 2,329.9 s: seven shots, no page-pool overflow |
+| `20261223_172708_d7705c`, `175836_564eb4`, `181753_a115bd` | Package `Build_Showcase` (the last one is the one recorded), each followed by real-time probes | ok, 356.0 s, 510.2 s, 549.5 s with the probes and one test take |
+| `20261223_173411_53f357`, `174622_1327e6`, `175334_744707`, `180903_ce5540` | Real-time probes (`08` §2). In `175334` three of four probes **failed** on a locked log file; the script now waits until the game has closed | ok |
+| `20261223_183837_79f173`, `185332_4dc04b` | Six real-time takes (`08` §2) | **Failed** on purpose after 660.7 s and 633.0 s: no take met the smoothness rule |
+| `20261223_191313_4c2fbe` | Recorder test and one take | **Stopped by hand:** the take had 11.57 % held frames |
+| `20261223_193242_b3613c`, `195706_eaa298` | Four takes with nothing else running on the PC; the last two are the ones used | ok, 999.9 s, 542.8 s with the cool-down pauses |
+| CPU lane `20261223_193245_472685` | Editor and game build, automation tests | ok, 19.8 s: 14 of 14 (below) |
+| `20261223_194429_942cea` | Packaged smoke of the unchanged bench `Build\` | ok, 6.7 s, exit 0 (below) |
+
+### Render time (the film's budget: 75 minutes)
+
+3840×2160, 30 fps, 4 spatial samples per frame (`CFG_Final`). One temporal sample: with more, the animation would be evaluated several times per output frame and the scene would no longer show the bench's update-rate condition. A shot's time is its own editor process, start-up and warm-up included.
+
+| Shot | Frames | Time | Per frame |
+|---|---|---|---|
+| S01 the courtyard | 180 | 325.0 s | 1.8 s |
+| S02 the gate and the walker | 150 | 279.0 s | 1.9 s |
+| S03 the row on the notifies | 210 | 377.7 s | 1.8 s |
+| S04 the row on the clock | 210 | 371.5 s | 1.8 s |
+| S05 the dial | 210 | 324.3 s | 1.5 s |
+| S06 footsteps | 180 | 355.1 s | 2.0 s |
+| S07 the fighters from the front | 180 | 286.8 s | 1.6 s |
+| S08 from above | 180 | 335.4 s | 1.9 s |
+| **Total** | **1,500** | **2,654.8 s = 44.2 min** | 1.8 s |
+
+**Inside the budget.** Every shot was rendered at 4K once.
+
+### The 4K stills (`CFG_Still`: 3840×2160, 16 spatial samples)
+
+One job, 653.8 s for the 12 stills with the start-up. Each still is a 2-frame camera cut and the second frame is kept. The job's log holds one page-pool overflow warning (258 pages, during the warm-up of still 09); still 09 shows no missing shadow. Two 1920×1080 frames of the real-time takes (13, 14) are not counted as 4K stills.
+
+**Looked at:** every still in full and parts of them at 100 %, every annotated still, the before/after card and the four upload-kit images. Fixed after that look, before the final render: lamps about four stops too bright, streaks from two walls in one plane, floating props, solid plant leaves (`07`, media mistakes), and the composition of five stills and three shots.
+
+### The videos (ffprobe; checked by eye)
+
+CPU-lane job `20261223_203134_0e51cb` (encodes, stills from the takes, upload kit and all checks). A first run of the same chain (`20261223_200812_c56623`) was replaced: its live comparison did not show the same moment of both runs, and it dropped a few real frames (`08` §2).
+
+| File | Format | Length | Size | Checks |
+|---|---|---|---|---|
+| `AnimEventClock_Cinematic_4K.mp4` | 3840×2160, 30 fps, H.264 High, AAC | 66.7 s | 215.4 MB | Flash check: 0 flashes. Black only in the title card (0–3.7 s, a near-black card). Still picture only in the title, bench and end cards |
+| `AnimEventClock_Gameplay_1080p60.mp4` | 1920×1080, 60 fps, H.264 High, AAC | 45.0 s | 81.8 MB | Flash check: 0 flashes. No black or still part. **0.31 % repeated frames, never two in a row** (limit: under 2 %, no run of 3) |
+| `AnimEventClock_Fiverr.mp4` | 1920×1080, 30 fps, H.264 High, AAC | 66.7 s | 47.7 MB | As the cinematic; under the kit's 50 MB and 70 s |
+
+- **Upload kit:** `fiverr_kit.py check` prints `KIT OK`; title 41 characters, description 1,075.
+- **Looked at:** a frame of every part of the film, nine frames across the real-time clip, sixteen frames of the gameplay video, all 7 pages of the PDF, the before/after card and the cover.
+- **Not checked by a person:** the sound. The levels were set from measured loudness; nobody listened to the mix.
+
+### Bench tests and the bench package after the media work
+
+- **Automation tests** (CPU-lane job `20261223_193245_472685`, after the last change to the Showcase classes): "Found 14 automation tests based on 'AnimEventClock'", 14 `Result={Success}`, `TEST COMPLETE. EXIT CODE: 0`, 0 `Error:` and 0 `Warning:` lines.
+- **Packaged smoke of the unchanged bench package** (job `20261223_194429_942cea`, `Tools\smoke_game.bat packaged`): exit 0 after loading `Template_Default`, 0 `Error:` and 0 `Warning:` lines, log closed normally.
+- **The bench package is untouched.** `Build\Windows` was fingerprinted (every file's path, size and modification time in one tree hash, plus the SHA-256 of its `.exe`, `.pak`, `.utoc` and `.ucas` files) before the media work, after the last package job and after the smoke run: 60 files, the same tree hash and the same key hashes each time.
+
+### What this stage does not show
+
+- **The changed `Tools\package.bat` has not been run.** Running it would replace the measured bench package. The new flag, `-MapsToCook`, is the one `package_showcase.bat` uses, and that worked.
+- No benchmark was run. S7, S8 and SC3–SC7 stay as listed above: not built or not measured.
+- The real-time takes are two runs on a PC that also records them. Their strike errors agree with the bench in direction only, and they are labelled illustrative.

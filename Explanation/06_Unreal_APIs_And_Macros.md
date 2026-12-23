@@ -50,6 +50,12 @@
 | 41 | Component tick on demand: `bStartWithTickEnabled`, `SetComponentTickEnabled` | S6 |
 | 42 | `FCoreDelegates::OnEndFrame`, CSV stats from a plugin | S6 |
 | 43 | A world inside an automation test: `FTestWorldWrapper` | S6 |
+| 44 | A native anim graph: `FAnimInstanceProxy`, `FAnimNode_Slot`, `FAnimNode_SequencePlayer_Standalone` | Stage B (media) |
+| 45 | `UInstancedStaticMeshComponent`: per-instance custom data, `BatchUpdateInstancesTransforms`, previous transforms | Stage B (media) |
+| 46 | `UPROPERTY(Interp)` | Stage B (media) |
+| 47 | `UDebugDrawService` and `FCanvasTextItem` | Stage B (media) |
+| 48 | `AddTickPrerequisiteActor` | Stage B (media) |
+| 49 | Console variable priority: `IConsoleVariable::Set(…, ECVF_SetByConsole)` | Stage B (media) |
 
 ---
 
@@ -315,3 +321,73 @@ Paths in this section are relative to `Engine/Source/Runtime/Engine/` unless the
 ## 43. A world inside an automation test: `FTestWorldWrapper`
 
 1. The engine's test-world helper (`Runtime/Engine/Public/Tests/AutomationCommon.h:30`): `CreateTestWorld(EWorldType::Game)` makes a world with a game instance and registers its context; `BeginPlayInTestWorld()` sets the default game mode and begins play; its destructor ends play and destroys the world (and restores `GFrameCounter`). `UWorld::TimeSeconds` is public (`Classes/Engine/World.h:2010`). 2. Test a component's real behaviour (registration, actors, destruction, `EndPlay`) without a level or PIE. 3. A `Game` world also creates the game's world subsystems (the bench director stays idle without its switches). 4. Component logic that needs an owner, a world and destruction. 5. Rendering or networking. 6. Writing the setup by hand (easy to forget `EndPlay` or a context: the first S6 draft did); ticking the whole world when only one component matters (the tests tick the clock directly, at chosen times). 7. `FTestWorldWrapper Wrapper; Wrapper.CreateTestWorld(EWorldType::Game); Wrapper.BeginPlayInTestWorld(); World->TimeSeconds = Start + 3.0; Clock->TickComponent(0.f, LEVELTICK_All, nullptr);` 8. `AECEventClockTests.cpp` (`FClockWorld`).
+
+---
+
+**Sections 44–49 are used only by the Showcase actors (Stage B, media only; `05` Part H).**
+
+## 44. A native anim graph: `FAnimInstanceProxy`, `FAnimNode_Slot`, `FAnimNode_SequencePlayer_Standalone`
+
+1. **What:** the object behind every anim instance that owns and evaluates its nodes (`AnimInstanceProxy.h:603, 630, 636`), and two ready-made nodes (`AnimNode_Slot.h:15`, `AnimNode_SequencePlayer.h:174`).
+2. **Why:** a montage needs a slot to play in, and something below it to blend back to. An Animation Blueprint provides both, but it is a binary asset.
+3. **How:** override `GetCustomRootNode` and `GetCustomNodes`, link the nodes with `SetLinkNode` before calling the base `Initialize`, and return the proxy from `CreateAnimInstanceProxy` (`AnimInstance.h:1716`). The module needs `AnimGraphRuntime`.
+4. **When:** tiny fixed graphs, plugins that must not ship assets, tests.
+5. **When not:** anything an animator should edit.
+6. **Mistakes:** linking after `Initialize`; changing node members from the game thread while a worker evaluates them (use `GetProxyOnGameThread`).
+7. **Example:** `Slot.Source.SetLinkNode(&Idle);`
+8. **Here:** the mannequins' idle under their attack montages.
+
+## 45. `UInstancedStaticMeshComponent`: custom data, batch updates, previous transforms
+
+1. **What:** many copies of one mesh in one component, with a few floats per copy for the material (`InstancedStaticMeshComponent.h:319, 327, 330, 391`).
+2. **Why:** a dial is 309 small marks, each with its own colour.
+3. **How:** `SetNumCustomDataFloats(3)` once, `SetCustomData(Index, View, bMarkRenderStateDirty)` per mark, `BatchUpdateInstancesTransforms` for moving ones. With `SetHasPerInstancePrevTransforms(true)` the component also remembers last frame's transforms, for motion vectors.
+4. **When:** many identical things that differ in place and a few numbers.
+5. **When not:** things with their own logic or collision response.
+6. **Mistakes:** marking the render state dirty on every call instead of on the last; forgetting `bWorldSpace`.
+7. **Example:** `Component.SetCustomData(Instance, MakeArrayView(Data, 3), bLast);`
+8. **Here:** dials, sparks, shock rings and footprint rings.
+
+## 46. `UPROPERTY(Interp)`
+
+1. **What:** marks a property that a Level Sequence may animate (`ObjectMacros.h:1137`).
+2. **Why:** each shot needs its own moment, update rate and impact source.
+3. **How:** an integer, float or bool track writes the property while the sequence plays.
+4. **When:** cinematic control of a gameplay object.
+5. **When not:** values the game writes itself every tick; the two writers would fight.
+6. **Mistakes:** relying on a value change to trigger something: two shots may key the same value. The cue has a serial number for that reason.
+7. **Example:** `UPROPERTY(EditAnywhere, Interp, Category = "Showcase") int32 CueSerial = 0;`
+8. **Here:** the director's four cue properties.
+
+## 47. `UDebugDrawService` and `FCanvasTextItem`
+
+1. **What:** a list of callbacks that may draw on the game's canvas, per show flag (`Classes/Debug/DebugDrawService.h`), and a text item with font, scale and shadow.
+2. **Why:** status lines without a HUD class, a widget or a player controller of our own.
+3. **How:** `Register(TEXT("Game"), Delegate)` returns a handle; the callback gets a `UCanvas*` after the scene is drawn.
+4. **When:** debugging and captures.
+5. **When not:** player-facing UI. Movie Render Queue frames don't contain it.
+6. **Mistakes:** forgetting `Unregister`; drawing for another world. Check `PlayerController->GetWorld()`, not the canvas: the debug canvas is an object of the transient package and its `GetWorld()` is null (`07` B-10).
+7. **Example:** `Item.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.8f)); Canvas->DrawItem(Item);`
+8. **Here:** the strike errors in the real-time recording.
+
+## 48. `AddTickPrerequisiteActor`
+
+1. **What:** "tick me after that actor" for an actor or a component (`ActorComponent.h:1355`, `Actor.h:2093`).
+2. **Why:** inside one tick group the order is otherwise undefined.
+3. **How:** the task graph starts the dependent tick only when the prerequisite has finished.
+4. **When:** one object writes what another reads in the same frame.
+5. **When not:** chains across the whole game: they take away parallelism. A tick group is often enough.
+6. **Mistakes:** adding it only to the actor and not to its components, which tick separately.
+7. **Example:** `Component->AddTickPrerequisiteActor(this);`
+8. **Here:** the director before every mannequin's clock and mesh.
+
+## 49. Console variable priority: `IConsoleVariable::Set(…, ECVF_SetByConsole)`
+
+1. **What:** every write to a console variable carries who wrote it (`IConsoleManager.h:183, 187`); a lower priority can't overwrite a higher one.
+2. **Why:** config, scalability, device profiles, code and the user all write the same variables.
+3. **How:** `Set(Value, Flags)`. `ECVF_SetByConsole` is the highest ordinary priority.
+4. **When:** a tool that must win, for its own process only.
+5. **When not:** shipping code: nothing below it can change the value afterwards.
+6. **Mistakes:** setting with `ECVF_SetByCode` and wondering why nothing happens.
+7. **Example:** `Variable->Set(4, ECVF_SetByConsole);`
+8. **Here:** `a.URO.Enable` and `a.URO.ForceAnimRate`, which Movie Render Queue had switched off.

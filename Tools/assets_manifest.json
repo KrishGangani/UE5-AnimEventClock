@@ -1,0 +1,249 @@
+{
+ "dest": "../AnimEventClock/ArtSource",
+ "assets": [
+  {
+   "source": "polyhaven",
+   "id": "evening_road_01_puresky",
+   "kind": "hdri",
+   "res": "4k",
+   "format": "hdr"
+  },
+  {
+   "source": "polyhaven",
+   "id": "floor_pattern_02",
+   "kind": "texture",
+   "res": "4k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "castle_brick_07",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "damaged_plaster",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "rough_wood",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "modular_factory_facade",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "modular_metal_gutter",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "large_iron_gate",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "large_castle_door",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "street_lamp_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "street_lamp_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "rollershutter_door",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "rollershutter_window_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "exterior_aircon_unit",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "barrel_stove",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "utility_box_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "security_light",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "security_camera_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "water_manhole_cover",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "old_tyre",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_crate_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_crate_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastic_crate_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "Barrel_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_trash_can",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "boombox",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "planter_box_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "Lantern_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_handle_saber",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "spray_paint_bottles_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "baseball_bat",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "url",
+   "id": "crickets_night",
+   "url": "https://opengameart.org/sites/default/files/crickets_1.mp3",
+   "license": "CC0 1.0",
+   "page": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+   "author": "Wolfgang_",
+   "file": "crickets_1.mp3"
+  },
+  {
+   "source": "url",
+   "id": "fireplace_loop",
+   "url": "https://opengameart.org/sites/default/files/fire.wav",
+   "license": "CC0 1.0",
+   "page": "https://opengameart.org/content/fireplace-sound-loop",
+   "author": "PagDev",
+   "file": "fire.wav"
+  },
+  {
+   "source": "url",
+   "id": "tribal",
+   "url": "https://opengameart.org/sites/default/files/Of%20Far%20Different%20Nature%20-%20Tribal%20%28CC0%29.mp3",
+   "license": "CC0 1.0",
+   "page": "https://opengameart.org/content/tribal",
+   "author": "Of Far Different Nature",
+   "file": "tribal.mp3"
+  }
+ ]
+}

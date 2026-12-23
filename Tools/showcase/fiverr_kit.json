@@ -1,0 +1,54 @@
+{
+ "project": "AnimEventClock",
+ "accent": "#3CDCAC",
+ "out_dir": "../../Portfolio/Fiverr",
+ "images": [
+  {
+   "input": "../../_wip/cover_source.png",
+   "name": "01_cover",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "kicker": "Unreal Engine 5 · C++ · Animation",
+   "title": "AnimEventClock",
+   "subtitle": "Animation events that fire on the gameplay clock",
+   "metrics": [
+    {
+     "value": "3.88 → 1.00 frame",
+     "label": "hit timing error, p99 (updates every 4th frame)"
+    },
+    {
+     "value": "0 / 0",
+     "label": "missed / duplicate events"
+    }
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Annotated/09_before_after.png",
+   "name": "02_before_after",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/03_dial_close.png",
+   "name": "03_dial",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "caption": "White: due. Teal: event clock. Orange: anim notify"
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/08_kick_hero.png",
+   "name": "04_kick",
+   "focus": [
+    0.62,
+    0.5
+   ],
+   "caption": "The impact fires on the gameplay clock. Art: Poly Haven (CC0)"
+  }
+ ]
+}

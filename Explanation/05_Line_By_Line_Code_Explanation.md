@@ -11,6 +11,8 @@
 | E | S4 (network harness, baselines G and the network roles) | `AECDemoCharacter` (replication, RPCs, the player character), `AECDemoGasCharacter`, `AECDemoAttackAbility`, `AECDemoGameMode`, `AECDemoPlayerController`, `AECBenchSubsystem` (server director, client recorder, frame log), `AECNetSetupTests`, `AnimEventClock.Build.cs`; `Tools\event_stats.py` (network analysis), `run_net.py` |
 | F | S5 (the pure timeline) | `AECMontageTimeline` (plugin), `AECMontageTimelineTests` (plugin), `AECTimelineBuildTests` (game); the director's key reader |
 | G | S6 (the event clock, authority) | `AECEventClockComponent`, `AECClockTelemetry`, the module (plugin); `AECClockTestListener`, `AECEventClockTests` (game); the AEC path in `AECDemoCharacter` / `AECBenchSubsystem`; `run_bench.py --clock`, `event_stats.py` |
+| H | Stage B, media only (2026-12) | `AECShowcaseAnimInstance`, `AECShowcaseMannequin`, `AECShowcaseDirector` (game module), one line in `AnimEventClock.Build.cs` |
+| I | Stage B, media only (2026-12) | `Tools\fetch_assets.py`, `annotate.py`, `fiverr_kit.py`, `Tools\showcase\*`, `Tools\package.bat` (`-MapsToCook`) |
 
 ---
 
@@ -575,3 +577,101 @@ A game world made, played, ended and destroyed by the engine's `FTestWorldWrappe
 | Jump back | Combo, a 4 s frame; `B1`'s handler calls `JumpToSection("A")` | Going back to montage time already passed starts **pass 1**: `A1` fires again in the same frame with `Pass == 1`, due at `B1's due time + A1's position`. Ticking on, the whole second pass plays to the end; the listener reacts only once, so `B1` on pass 1 does not jump again |
 
 `KeyPosition` (a helper in the test's namespace) reads a key's position from `FAECMontageTimeline::Build(*Montage)`, the same reader the clock uses, so the test never hard-codes a time: it would still hold if the engine's source sequence changed length. The frame lengths (7 s, 2 s, 4 s) are chosen so the nearest key is at least 0.14 s away from the frame's end; a key exactly on the boundary would make the expected list depend on float rounding. Every check on a `Received[n]` element is guarded by a count check first, so a wrong event count reports as one clear failure instead of an out-of-range crash. What would break without this test: the "rewind the playhead to the handled crossing" step (`RewindHeadToHandledCrossing`) could regress to stopping or jumping from the end-of-frame playhead (the S6 code-review finding) and nothing would notice.
+
+---
+
+## Part H · The Showcase actors (`AECShowcaseAnimInstance`, `AECShowcaseMannequin`, `AECShowcaseDirector`; Stage B, media only)
+
+**What they are for.** Two paths fire the same authored marker: the anim notify and the event clock. The bench writes that down as CSV rows; these actors make it visible. **They are media only.** They are placed only in the git-ignored Showcase map, no bench run or test creates them, and the plugin was not changed for them: they use `UAECEventClockComponent` and the comparison hook exactly as any game code would. They live in the game module because a separate module would add a build target for six files.
+
+### H1. `AECShowcaseAnimInstance.h/.cpp`: an anim graph without an asset
+
+| Lines | What it does, and why |
+|---|---|
+| `struct FAECShowcaseAnimProxy : FAnimInstanceProxy` with `FAnimNode_SequencePlayer_Standalone Idle` and `FAnimNode_Slot Slot` | An Animation Blueprint compiles to exactly this: a proxy that owns nodes. Two nodes are enough here: an idle, and the slot in which montages play over it. *Alternative:* an Animation Blueprint asset; it can't be written by a script and read in a diff. The bench characters keep their plain `UAnimInstance`, so nothing about the bench's pose changes |
+| `Initialize`: `Slot.SlotName = DefaultSlotName`, `Slot.Source.SetLinkNode(&Idle)`, then `Super` | The base initializes the root node, and through its link the idle player. Linked after `Super`, the idle would never be initialized and the mannequin would stand in its reference pose between strikes |
+| `GetCustomRootNode() { return &Slot; }`, `GetCustomNodes` | The hook the engine leaves for native graphs (`AnimInstanceProxy.h:630, 636`): where evaluation starts, and which nodes exist |
+| `SetIdle`: `SetRootMotionMode(IgnoreRootMotion)` | The attack clips step forward. Their root motion is taken out of the pose and thrown away, so a fighter stays on its spot |
+| `InitializeAnimation()` at the end | The instance already exists when the sequence is set; the graph has to start again with it |
+| `CreateAnimInstanceProxy() { return new FAECShowcaseAnimProxy(this); }` | The instance hands out our proxy instead of the default one. The base class deletes it (`DestroyAnimInstanceProxy`) |
+
+### H2. `AAECShowcaseMannequin`: one marker, two paths, one function
+
+| Lines | What it does, and why |
+|---|---|
+| `enum class EAECShowcasePath { Notify, Clock }` | The two answers to "when did it fire?". The values are used as array indices, so the order is part of the contract (a comment in `BuildDial` says so) |
+| `UCLASS(Abstract)`, `virtual void HandleMarker(Path, EventName, Phase) {}` | The base turns two very different sources into one call; the subclasses only draw. This is the whole design |
+| `Mesh->bEnableUpdateRateOptimizations = true`, `AlwaysTickPoseAndRefreshBones` | The bench's own `uro4` set-up: the mesh may skip updates, and `a.URO.ForceAnimRate` decides how many |
+| `Clock->OnClockEvent.AddDynamic(this, &…::HandleClockEvent)` | The clock path. The handler must be a `UFUNCTION`, because the delegate is dynamic (`06` §39) |
+| `AnimEventClock::OnMarkerFiredByAnimation().AddUObject(…)`, and `if (MeshComp == Mesh)` | The notify path: the plugin's comparison hook (B). It is one delegate for the whole process, so every mannequin hears every notify and must keep only its own |
+| `EndPlay` removes the hook's handle | The hook outlives the actor. `AddUObject` holds it weakly, so a forgotten handle would not crash, but it would stay in the list |
+| `PathColor`: teal for the clock, orange-red for the notify | One place for the colours. Everything in the scene, the charts and the captions uses the same pair |
+
+### H3. `AAECShowcaseFighter`: the beat, the dial and the impact
+
+| Lines | What it does, and why |
+|---|---|
+| `FramesPerCycle = 150`, `BeatFrame = 70` | A cycle is 2.5 s at the bench's 60 fps step. Every fighter's first strike is due just before frame 70, whichever montage it plays. That is what makes scatter visible: six hits that should come together |
+| `StartCycle`: `FAECMontageTimeline::Build(*CurrentMontage)`, find the first `Instant` strike key, `StartFrame = BeatFrame − ceil(position × 60)` | The montage's own markers tell when to start it, through the same reader the clock uses. **The phase test matters:** the window around a hit is called `HitWindow`, and without `Phase == Instant` it was taken for the hit (`07`, B-3) |
+| `UpdateSchedule`: start only if `Frame <= StartFrame + 2` | After a restart in the middle of a cycle the montage would start late and the dial would lie. The fighter stands still until the next cycle instead |
+| `Clock->PlayAction(CurrentMontage)` | The clock plays the montage too (`bDriveMontage` is on, its default). So here the follower of G2 is in use, which the bench never did. It is only looked at, not measured (SC6 stays open) |
+| `HandleMarker`: `Level` of the segment `TotalFrame % 150`, `OpenWindows` | The frame in which a path fired lights one segment of its ring: inner = clock, outer = notify. Between a window's begin and end the ring keeps lighting, so a late window end is a longer bar |
+| `if (Path == Drive) PlayImpact(…)` | The sparks follow **one** path per shot; the dial always shows both. The same scene can therefore show "before" and "after" with nothing else changed |
+| `GetStrikeError` = the path's strike time − `StrikeDueTime` | The live value on the status lines. Illustrative; the bench measures the same difference with its own files |
+| `UpdateDial`: 300 segments, 8 due ticks, a needle, one `UInstancedStaticMeshComponent` | Per-instance custom data carries the colour (`06` §45), so the dial is one component and one material. The last `SetColor` call of the frame marks the render state dirty, not all 309 |
+| `UpdateImpact`: sparks as stretched cubes, a ring, a light | A pool of 88 sparks with gravity, drag and one bounce. *Alternative:* Niagara; the effect would then be a binary asset, and it would have to be stepped by the schedule to repeat exactly |
+| `Random.Initialize(101 + FighterIndex)` | Two renders of a shot give the same sparks |
+| `SetHasPerInstancePrevTransforms(true)` | The renderer needs last frame's transforms to blur flying sparks and to keep the temporal upscaler from smearing them |
+| `bAffectDistanceFieldLighting = false` on every moving part | Lumen's global distance field would otherwise be rebuilt round each of them every frame |
+| `BuildBag`, `UpdateBag` | Four scanned tyres on a chain, swung by a damped oscillator. The spring is stiffer than a real pendulum so that the stack hangs still again before the next strike |
+
+### H4. `AAECShowcaseWalker`: footsteps
+
+The walker follows a stadium-shaped path as a pure function of schedule time, so it is at the same place in every render of a shot. Each footstep marker leaves a ring where the foot is **at the moment that path fires it**: two rings apart are the timing error, in centimetres walked. The montage's one section is linked to itself in `BeginPlay` (the editor script that makes the montage cannot set section links); this changes the loaded copy, not the asset.
+
+### H5. `AAECShowcaseDirector`: one clock for the scene
+
+| Lines | What it does, and why |
+|---|---|
+| `TickGroup = TG_PrePhysics`, and every mannequin component gets `AddTickPrerequisiteActor(this)` | The director starts actions; the clock and the mesh must run after it in the same frame, as they do on the bench. Without the prerequisite the order inside a tick group is not defined, and a montage could start one frame late on some fighters |
+| `UPROPERTY(EditAnywhere, Interp) CueSerial, CueTime, AnimUpdateRate, bDriveByClock` | A Level Sequence keys these (`06` §46). A new serial restarts the schedule at `CueTime`, so a still can ask for "the frame 1.21 s into the cycle" and always gets that frame |
+| `ApplyAnimUpdateRate()` in every tick, with `ECVF_SetByConsole` | **Movie Render Queue switches update-rate optimisation off** for a render (`a.URO.Enable 0`, in its game-override setting). A "before" shot would then show perfect notifies and be a lie. The director switches it back on, with a priority high enough to win. The two console variables are looked up once and kept in function-local statics: a console variable lives as long as the engine, and the engine warned about a lookup by name in every frame |
+| `Now − RestartTime + CueTime` | Plain game time. The schedule never reads the animation |
+| `UpdateLive`, `-AECShowcaseLive`, `-AECShowcaseSwitch=` | The real-time recording: a slow camera whose path depends only on the schedule, and the impact source switched from the notifies to the clock at a set time. The video uses two runs, one that never switches and one that switches at once, so both halves show the same moments. The switch is logged for the recording script |
+| `LimitShadowLamps`, `-AECShowcaseShadowLamps=N` | Real-time recording only: the N point lights nearest to `LiveLook` keep their shadows, the others light without them. `Algo::SortBy` with a squared distance is enough to rank them. The fighters' impact lights lose theirs too: they flash together on the beat, which put six more shadowed lights into the same few frames. Shadowed lamps are the scene's largest GPU cost (`08` §2). The renders never pass the switch and keep every shadow |
+| `if (!Canvas \|\| (PlayerController && PlayerController->GetWorld() != GetWorld())) return;` | The draw service is global: with two worlds open, each director would draw on both. **The canvas can't answer "which world?"**: the debug canvas is made in the transient package, so its `GetWorld()` is null. The first version asked it, and no line was ever drawn (`07` B-10) |
+| `DrawStatus` through `UDebugDrawService` | Text on the game's canvas (`06` §47): the source of the impacts and each fighter's last strike error on both paths, with a line that says the values are illustrative |
+
+**Weaknesses.**
+- The comparison hook is one global delegate: seven mannequins filter every notify. Fine here; a game with hundreds of listeners would key it by mesh.
+- `DrawStatus` builds its strings in every frame and relies on a proportional font, so the columns are only roughly aligned.
+- The dial rounds schedule time to whole frames. In the real-time recording frames are not exactly 1/60 s apart, so a mark there can sit one segment off; the renders use a fixed step.
+
+---
+
+## Part I · The Showcase media pipeline (`Tools\fetch_assets.py`, `annotate.py`, `fiverr_kit.py`, `Tools\showcase\*`; Stage B)
+
+**Media only.** Nothing here produces or changes a result. The plugin, the bench map, the bench configuration and the bench package (`Build\`) are untouched, and every number in the media is copied from one batch, `2026-11-21_105804_final` (`09`). The art (`AnimEventClock\ArtSource\`), the generated content (`Content\Showcase\`, `Content\Characters\`) and the Showcase package (`Build_Showcase\`) are git-ignored; scripts rebuild them. Adapted from *UE5-NetCostLab*'s and *UE5-GCBudget*'s pipelines.
+
+`fetch_assets.py` → `copy_mannequins.py` → `ue_import_assets.py` → `ue_build_montages.py` → `ue_build_scene.py` → `ue_build_sequences.py` → `render_shots.py` (`run_mrq.py`) → `package_showcase.bat` → `capture_gameplay.py` → `make_videos.py` (`cards`, `retime`, `gameplay`, `cinematic`) → `make_stills.py` (`raw`, `debug`, `compare`, `cover`, `annotated`) → `make_charts.py` → `fiverr_kit.py`
+
+**Decisions recorded here**
+- **Theme: "The Lantern Courtyard".** A cobbled courtyard between brick factory walls, after rain, at the end of dusk. Timing needs a row of figures that act together and a dark, warm place in which a flash of teal or orange can be read.
+- **Colour is the engineering:** teal = event clock, orange = anim notify, white = due. Nothing else in the scene uses teal.
+- **The film runs in the bench's own condition.** 60 frames per second of game time with one temporal sample, so the game steps exactly 1/60 s, and `a.URO.ForceAnimRate 4`, as in `uro4`. Real-time shots render every second frame; half-speed shots render every frame and show them at 30.
+
+| File | What it does, and why it is done this way |
+|---|---|
+| `fetch_assets.py`, `assets_manifest.json`, `assets_lock.json` | The portfolio's shared fetch tool. 34 CC0 assets; the lock pins size and SHA-256 of every file, and `CREDITS.md` is written from the manifest |
+| `copy_mannequins.py`, `ue_python.bat` | Epic's mannequins and animations at their original package path, so references stay valid; editor scripts run with the extra plugins enabled for that process only (`PluginManager.cpp:1546`) |
+| `ue_import_assets.py` | glTF through Interchange. The factory facade is a **kit**: its parts keep their own origins (`bake_meshes` off), so the scene script can place them on a 3 m grid. Glass marked BLEND is imported from a copy marked MASK, because Nanite cannot draw translucent materials |
+| `ue_build_montages.py` | Five montages with this project's markers, made with the same notify classes a designer uses. The strike times were read from the clips and moved to the middle of a 60 Hz frame, so rounding can't push one fighter's hit into the next frame |
+| `ue_build_scene.py` | The map and every material from one file. `make_surface` projects a texture along each face's own axis, so stretched boxes don't stretch the bricks. `make_wet_cobbles` puts water in the joints and in shallow puddles: darker, nearly a mirror, with the stones' normal faded out |
+| `ue_build_sequences.py`, `shots.json` | One camera per still or shot, and one **cue** each: schedule time of the first frame, update rate, impact source. Presets differ only in resolution, spatial samples and frame step. Warm-up is 96 frames in every preset, so a preview shows the same moments as the final |
+| `run_mrq.py`, `render_shots.py` | One process per shot, distance fields and memory limits for that process only (`-ini:`, `-dpcvars=`). The time of every run is printed, so the 4K cost can be planned |
+| `package_showcase.bat` | Cooks only the Showcase map and archives to `Build_Showcase\`. The bench package's own `package.bat` now names the bench map with `-MapsToCook` (`ProjectParams.cs:1193`): without it, a cook on a machine with the Showcase content would put all of it into the bench package |
+| `capture_gameplay.py` | One real-time take of the packaged Showcase (`08` §2); `--switch 900` records a run on the notifies, `--switch 0.01` one on the clock. It refuses to record a window that is not exactly 1920×1080. `--pace` keeps the frame limiter exact: by default Windows is told to honour the game's 1 ms timer (`SetProcessInformation`) and the window stays on top so nothing covers it. Running on the performance cores only (`pin`, `Tools\cpu_affinity.py`) is an option, off by default: it did not help (`08` §2). The engine's on-screen warnings are switched off for the picture and stay in `game.log` |
+| `make_videos.py` | Cards and captions with Pillow, the cut with ffmpeg. `retime` places every captured frame in the 1/60 s slot of its arrival and joins the two takes; it interpolates nothing. `find_switch` then reads the source from the picture itself (the status line's letters are orange or teal) and stops the script if they change anywhere but at the cut. The film's length is checked against 60–68 s |
+| `make_stills.py`, `annotate.py`, `make_charts.py`, `fiverr_kit.py` | Stills (the second frame of each cut is kept), captions, charts (the range chart from the committed manifest, the distribution from the raw event files of the batch, which are not in git, read with `event_stats.py`), and the upload kit with a checker for every limit |
+
+**Weaknesses.** The scene script is long and specific to this courtyard. The scripts are copies per project by the portfolio's rule (each repository stands alone), so a fix in one must be copied by hand.

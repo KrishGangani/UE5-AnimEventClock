@@ -1,0 +1,600 @@
+{
+ "stills": [
+  {
+   "name": "Main",
+   "args": [],
+   "cams": [
+    {
+     "name": "P01_court_wide",
+     "loc": [
+      -1210,
+      -790,
+      265
+     ],
+     "look": [
+      200,
+      70,
+      100
+     ],
+     "focal": 20,
+     "fstop": 5.6,
+     "focus": 1200,
+     "cue": {
+      "time": 1.25,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P02_row_profile",
+     "loc": [
+      -1230,
+      -425,
+      135
+     ],
+     "look": [
+      -80,
+      10,
+      112
+     ],
+     "focal": 22.5,
+     "fstop": 4,
+     "focus": 800,
+     "cue": {
+      "time": 11.21,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P03_dial_close",
+     "loc": [
+      330,
+      -450,
+      215
+     ],
+     "look": [
+      455,
+      -95,
+      0
+     ],
+     "focal": 30,
+     "fstop": 5.6,
+     "focus": 400,
+     "cue": {
+      "time": 1.55,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P04_front_faces",
+     "loc": [
+      800,
+      500,
+      118
+     ],
+     "look": [
+      230,
+      -60,
+      106
+     ],
+     "focal": 26,
+     "fstop": 4,
+     "focus": 800,
+     "cue": {
+      "time": 1.23,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P05_gate_walker",
+     "loc": [
+      560,
+      -560,
+      70
+     ],
+     "look": [
+      1350,
+      120,
+      150
+     ],
+     "focal": 28,
+     "fstop": 4,
+     "focus": 700,
+     "cue": {
+      "time": 5.9,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P06_footprints",
+     "loc": [
+      -560,
+      -620,
+      62
+     ],
+     "look": [
+      -330,
+      -400,
+      40
+     ],
+     "focal": 32,
+     "fstop": 2.8,
+     "focus": 330,
+     "cue": {
+      "time": 1.45,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P07_high_oblique",
+     "loc": [
+      1150,
+      -780,
+      520
+     ],
+     "look": [
+      -200,
+      40,
+      60
+     ],
+     "focal": 22,
+     "fstop": 8,
+     "focus": 1500,
+     "cue": {
+      "time": 1.24,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P08_kick_hero",
+     "loc": [
+      -590,
+      -330,
+      95
+     ],
+     "look": [
+      -705,
+      60,
+      112
+     ],
+     "focal": 22,
+     "fstop": 2.8,
+     "focus": 330,
+     "cue": {
+      "time": 1.2,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P09_puddle_low",
+     "loc": [
+      -880,
+      -620,
+      16
+     ],
+     "look": [
+      150,
+      60,
+      140
+     ],
+     "focal": 24,
+     "fstop": 5.6,
+     "focus": 900,
+     "cue": {
+      "time": 1.22,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P10_notify_row",
+     "loc": [
+      -1230,
+      -425,
+      135
+     ],
+     "look": [
+      -80,
+      10,
+      112
+     ],
+     "focal": 22.5,
+     "fstop": 4,
+     "focus": 800,
+     "cue": {
+      "time": 11.21,
+      "rate": 4,
+      "path": "notify"
+     }
+    },
+    {
+     "name": "P11_lantern_door",
+     "loc": [
+      -700,
+      -330,
+      120
+     ],
+     "look": [
+      -1350,
+      20,
+      160
+     ],
+     "focal": 28,
+     "fstop": 4,
+     "focus": 680,
+     "cue": {
+      "time": 0.8,
+      "rate": 4,
+      "path": "clock"
+     }
+    },
+    {
+     "name": "P12_punch_close",
+     "loc": [
+      -60,
+      -340,
+      120
+     ],
+     "look": [
+      -180,
+      60,
+      112
+     ],
+     "focal": 22,
+     "fstop": 2.8,
+     "focus": 330,
+     "cue": {
+      "time": 1.2,
+      "rate": 4,
+      "path": "clock"
+     }
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "name": "S01_court",
+   "seconds": 6,
+   "speed": 1,
+   "preset": "CFG_Final",
+   "focal": 20,
+   "fstop": 5.6,
+   "focus": 1300,
+   "cue": {
+    "time": 0.2,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1230,
+      -800,
+      420
+     ],
+     "look": [
+      250,
+      80,
+      60
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -1130,
+      -740,
+      190
+     ],
+     "look": [
+      250,
+      80,
+      110
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S02_gate",
+   "seconds": 5,
+   "speed": 1,
+   "preset": "CFG_Final",
+   "focal": 26,
+   "fstop": 4,
+   "focus": 800,
+   "cue": {
+    "time": 4.9,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      370,
+      -665,
+      55
+     ],
+     "look": [
+      1210,
+      60,
+      140
+     ]
+    },
+    {
+     "t": 5,
+     "loc": [
+      430,
+      -625,
+      72
+     ],
+     "look": [
+      1190,
+      60,
+      135
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S03_row_notify",
+   "seconds": 7,
+   "speed": 0.5,
+   "preset": "CFG_Final",
+   "focal": 22.5,
+   "fstop": 4,
+   "focus": 900,
+   "cue": {
+    "time": 10.45,
+    "rate": 4,
+    "path": "notify"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1255,
+      -430,
+      135
+     ],
+     "look": [
+      -100,
+      10,
+      112
+     ]
+    },
+    {
+     "t": 7,
+     "loc": [
+      -1200,
+      -420,
+      135
+     ],
+     "look": [
+      -60,
+      10,
+      112
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S04_row_clock",
+   "seconds": 7,
+   "speed": 0.5,
+   "preset": "CFG_Final",
+   "focal": 22.5,
+   "fstop": 4,
+   "focus": 900,
+   "cue": {
+    "time": 10.45,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1255,
+      -430,
+      135
+     ],
+     "look": [
+      -100,
+      10,
+      112
+     ]
+    },
+    {
+     "t": 7,
+     "loc": [
+      -1200,
+      -420,
+      135
+     ],
+     "look": [
+      -60,
+      10,
+      112
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S05_dial",
+   "seconds": 7,
+   "speed": 0.5,
+   "preset": "CFG_Final",
+   "focal": 30,
+   "fstop": 5.6,
+   "focus": 400,
+   "cue": {
+    "time": 0.35,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      330,
+      -460,
+      240
+     ],
+     "look": [
+      455,
+      -95,
+      0
+     ]
+    },
+    {
+     "t": 7,
+     "loc": [
+      400,
+      -420,
+      215
+     ],
+     "look": [
+      455,
+      -100,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S06_steps",
+   "seconds": 6,
+   "speed": 0.5,
+   "preset": "CFG_Final",
+   "focal": 32,
+   "fstop": 2.8,
+   "focus": 330,
+   "cue": {
+    "time": 0.3,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -740,
+      -640,
+      70
+     ],
+     "look": [
+      -560,
+      -405,
+      30
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -420,
+      -640,
+      70
+     ],
+     "look": [
+      -210,
+      -405,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S07_faces",
+   "seconds": 6,
+   "speed": 1,
+   "preset": "CFG_Final",
+   "focal": 26,
+   "fstop": 4,
+   "focus": 800,
+   "cue": {
+    "time": 0.3,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      850,
+      470,
+      118
+     ],
+     "look": [
+      250,
+      -60,
+      108
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      720,
+      540,
+      118
+     ],
+     "look": [
+      200,
+      -60,
+      108
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S08_high",
+   "seconds": 6,
+   "speed": 1,
+   "preset": "CFG_Final",
+   "focal": 22,
+   "fstop": 8,
+   "focus": 1500,
+   "cue": {
+    "time": 0.3,
+    "rate": 4,
+    "path": "clock"
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      1180,
+      -780,
+      420
+     ],
+     "look": [
+      -200,
+      40,
+      70
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      1120,
+      -730,
+      700
+     ],
+     "look": [
+      -250,
+      0,
+      20
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -8,7 +8,7 @@
 
 | Phase | 1 Problem | 2 Research | 3 Architecture | 4 Foundation | 5 Implementation | 6 Explanation | 7 Testing | 8 Profiling | 9 Review | 10 Portfolio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| State | ✓ | ✓ | ✓ final | ✓ | S1–S6 ✓ (S7, S8 dropped) | ✓ for S1–S6 | 14 tests | short batch only | — | this page |
+| State | ✓ | ✓ | ✓ final | ✓ | S1–S6 ✓ (S7, S8 dropped) | ✓ for S1–S6 | 14 tests | short batch only | — | this page; charts, Showcase stills and videos (2026-12-23) |
 
 ---
 
@@ -26,6 +26,8 @@ Hit windows, spawn points and ability commit points usually live in **anim notif
 ## Engineering approach
 
 Keep notifies as the **authoring** tool, so designers place events in the montage editor exactly as today. At run time, fire them from a **playhead driven by the gameplay clock** (a latency-compensated server time on clients), built from the montage's own notify data. Replicate each action's **start time** and an action id, and give every event a stable id, so each role fires it **exactly once**, whatever the animation does. The montage keeps playing as the visual layer and is only corrected when it drifts far. Compared against Queued and BranchingPoint notifies, hand-written timers and GAS montage replication. Details: [Explanation/02_System_Architecture.md](Explanation/02_System_Architecture.md).
+
+![One authored event, two ways to fire it](Media/architecture.png)
 
 ## Main Unreal Engine technologies
 
@@ -59,7 +61,9 @@ Batch `2026-11-21_105804_final` ([summary](Benchmarks/Summaries/2026-11-21_10580
 | URO at rate 4 | **AEC** | **1.00 frame** (ends 0.88) | +0.03 / +1.00 | **0 / 0** | pass |
 | either | T (timers) | 0.88 frame | 0.00 / +0.88 | 0 / 0 | pass |
 
-![Error distribution, NQ vs AEC](Media/chart_error_nq_vs_aec.png)
+![Earliest, latest and p99 error of every path](Media/timing_range.png)
+
+![Every event of one run at update rate 4, notifies against the event clock](Media/timing_distribution.png)
 
 **What it shows.** Under URO the notify path spreads events from 2.9 frames early to 6.9 frames late; the event clock's distribution does not move (identical under defaults and URO), never early, and at most one frame late, like a timer, while the events stay authored in the montage. Honest limits: the clock's latest event is **exactly one frame** late (16.67 ms), so SC1's strict "below one frame" holds for p99 but its maximum sits on the boundary; only two conditions were run with the clock (the full M1 matrix, the budget, look-ahead and visibility conditions, 30 and 144 fps were **not measured** with it); its per-event cost (SC5) and the animation's follow error (SC6) were **not measured**.
 
@@ -94,7 +98,25 @@ Nothing was missed at defaults on any role. **UE-308913** (repeated notify-state
 
 ## Recorded demonstration
 
-Not recorded (owner decision: no video). The charts above are the evidence.
+A 4K cinematic and a 1080p60 real-time recording of the Showcase build, described below and in [Media/README.md](Media/README.md). The videos are not in git; they are in the portfolio's shared drive folder. Planned and still open: the side-by-side recording on a client at 200 ms, which needs the client side (S7).
+
+## Showcase
+
+| | |
+|---|---|
+| ![](Media/Screenshots/Annotated/01_overview_annotated_web.jpg) | ![](Media/Screenshots/Annotated/02_problem_annotated_web.jpg) |
+
+![Two real-time runs of the same schedule: impacts from the notifies, then from the event clock](Media/Screenshots/Annotated/09_before_after_web.jpg)
+
+Six fighters strike hanging tyres in a brick courtyard after rain. All of them are due to hit in the same frame of a 2.5 s cycle. It is a separate map with separate actors ([05, Part H](Explanation/05_Line_By_Line_Code_Explanation.md)); the bench map and the bench package don't contain it.
+- **Colours:** teal is the event clock, orange the anim notify, a white tick the due time.
+- **The dial** at each fighter's feet has one segment per frame: the inner ring shows when the clock fired, the outer ring when the notify did.
+- **The sparks** follow one of the two paths: the notifies in "before", the clock in "after". The animation runs at the bench's update rate 4 in both.
+- **The rings behind the walker** are footsteps: two rings apart are the distance walked between the two firings.
+- **Videos:** `AnimEventClock_Cinematic_4K.mp4` (3840×2160, 30 fps: Movie Render Queue shots, one real-time clip and the bench card) and `AnimEventClock_Gameplay_1080p60.mp4` (two real-time takes of the packaged build with the same schedule, joined with a plain cut: impacts from the notifies, then from the clock).
+- **Stills:** 12 at 3840×2160 (16 spatial samples), 6 of them annotated; the 1920 px copies are in [Media/Screenshots](Media/README.md).
+
+**Honesty note.** The Showcase is for show and measures nothing. Every number in a caption, card or label is copied from the results above (batch `2026-11-21_105804_final`). The strike errors on screen in the real-time media are those runs' own and are labelled illustrative. How the recording was checked: [08 §2](Explanation/08_Debugging_And_Profiling.md); every job and render time: [09, Stage B](Explanation/09_Testing_And_Benchmarks.md#stage-b--showcase-media-2026-12-23-media-only-no-result-changed). Art and audio credits: [CREDITS.md](CREDITS.md).
 
 ## Why studios care
 
@@ -131,10 +153,10 @@ P06_AnimEventClock\
 ├── Explanation\     ← 00–12, raw research notes, portfolio research
 ├── Benchmarks\      ← Raw\ + Summaries\
 ├── Media\           ← diagrams, screenshots, demo video
-├── Tools\           ← build, package, smoke, affinity (and later run and stats) scripts
+├── Tools\           ← build, package, smoke, run and statistics scripts; showcase\ = the media pipeline
 └── AnimEventClock\  ← the Unreal Engine project
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Unreal Engine itself, and any engine content this project references by path, is not included and is covered by Epic Games' own license.
+MIT, see [LICENSE](LICENSE). Unreal Engine itself, and any engine content this project references by path, is not included and is covered by Epic Games' own license. The Showcase uses CC0 art and audio and Epic's mannequins, none of which is in this repository; see [CREDITS.md](CREDITS.md).
