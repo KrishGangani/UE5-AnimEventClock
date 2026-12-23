@@ -17,7 +17,7 @@ Every number in this project's write-up must trace back to a file in this folder
 
 | Folder | What goes in it | Rule |
 |---|---|---|
-| `Raw\` | Per-event CSVs (`_events.csv`), expected-event lists (`_expected.csv`), per-frame server time logs (`_frames.csv`), CSV profiler captures (`.csv`), game logs (`.log`), one `_manifest.json` per batch | **Never edited.** Only the manifests are in git (exact command lines, environment, per-run statistics). Captures cited in the docs are attached as `<batch>_raw.zip` to this repository's **Releases** page |
+| `Raw\` | Per-event CSVs (`_events.csv`), expected-event lists (`_expected.csv`), per-frame server time logs (`_frames.csv`), CSV profiler captures (`.csv`), game logs (`.log`), one `_manifest.json` per batch | **Never edited.** Only the manifests are in git (exact command lines, environment, per-run statistics). The captures of the v1 batches (up to 2026-11-21) are in `P06_AnimEventClock_raw_benchmarks.zip` on this repository's **Releases** page (`raw-data-v1`) |
 | `Summaries\` | Computed statistics, SC1–SC7 and problem-gate tables, charts | Each summary names the batch it was computed from |
 
 ## File naming
